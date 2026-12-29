@@ -25,8 +25,14 @@ export async function joinWithCode(code: string): Promise<JoinResult> {
     where: { UserID_CohortID: { UserID: user.id, CohortID: found.cohort.CohortID } },
   });
   if (existing?.Status === "ACTIVE") return { error: null, cohortName: found.cohort.CohortName, already: true };
-
+  const other = await prisma.cohortMembership.findFirst({
+    where: { UserID: user.id, Status: "ACTIVE"},
+    select: { cohort: { select: { CohortName: true } } },
+  });
+  if (other) 
+    return { error: `You are already Enrolled in a cohort. ${other.cohort.CohortName}` };
   await prisma.cohortMembership.upsert({
+
     where: { UserID_CohortID: { UserID: user.id, CohortID: found.cohort.CohortID } },
     create: { UserID: user.id, CohortID: found.cohort.CohortID, Status: "ACTIVE" },
     update: { Status: "ACTIVE" },

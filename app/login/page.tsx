@@ -181,7 +181,7 @@ function LoginForm() {
           <div className="mb-4 rounded-md bg-blue-50 border border-blue-200 px-4 py-3" role="note">
             <p className="text-sm text-blue-900">
               <span className="font-semibold">Use your real name.</span> {NAME_NOTICE}{" "}
-              <span className="text-blue-800">You can check or correct yours in Account settings after signing in.</span>
+                            <span className="text-blue-800">If yours is wrong, ask an admin to correct it.</span>
             </p>
           </div>
 

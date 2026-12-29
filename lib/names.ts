@@ -18,13 +18,15 @@ export function validateFullName(input: unknown): NameCheck {
     return { ok: false, error: "Use your real name — no numbers, email addresses or symbols." };
   }
   if (!FULL_NAME.test(value)) {
-    return { ok: false, error: "Enter your first and last name, using letters only (hyphens and apostrophes are fine)." };
+    return { ok: false, error: "Enter all three names using letters only (hyphens and apostrophes are fine)." };
   }
-  // At least two real words (not just initials), e.g. "J. K." alone isn't enough.
+
+  // At least three real words (not just initials).
   const substantial = value.split(" ").filter((w) => w.replace(/[^\p{L}]/gu, "").length >= 2);
-  if (substantial.length < 2) {
-    return { ok: false, error: "Enter your first and last name in full, not just initials." };
+  if (substantial.length < 3) {
+    return { ok: false, error: "Enter all three names in full: first, middle and last." };
   }
+
   return { ok: true, value };
 }
 
