@@ -88,12 +88,12 @@ export default function LessonsPageClient({ cohorts, isStaff = false }: { cohort
           <section className="max-w-3xl mb-10">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 mb-4">Lessons</h1>
             <p className="text-[15px] leading-relaxed" style={{ color: "#6b7280" }}>
-              Browse lessons by cohort. Click a lesson to open its video, notes and questions.
+              Click a lesson to open its video, notes and questions.
             </p>
           </section>
 
-          {/* Cohort selector */}
-          <div className="mb-10 relative inline-block">
+          {/* Cohort selector: only for instructors/admins with more than one cohort*/}
+          {isStaff && cohorts.length > 1&& (<div className="mb-10 relative inline-block">
             <select
               value={selectedCohortId}
               onChange={(e) => setSelectedCohortId(e.target.value)}
@@ -112,7 +112,7 @@ export default function LessonsPageClient({ cohorts, isStaff = false }: { cohort
               className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
               style={{ color: "#9ca3af" }}
             />
-          </div>
+          </div>)}
 
           {/* Courses + lessons for the selected cohort */}
           <div className="space-y-12">

@@ -15,7 +15,7 @@ const BTN_RED = "rounded-lg px-4 py-2.5 text-sm font-semibold text-white disable
 const ROLE_LABEL = { STUDENT: "Student", INSTRUCTOR: "Lecturer", ADMIN: "Admin" } as const;
 
 /** Runs a server action, shows its message or error, and refreshes the page data. */
-function useAction() {
+export function useAction() {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<Result | null>(null);
@@ -31,7 +31,7 @@ function useAction() {
   return { pending, msg, run };
 }
 
-function Status({ msg }: { msg: Result | null }) {
+export function Status({ msg }: { msg: Result | null }) {
   if (!msg) return null;
   if (msg.error) return <p role="alert" className="text-xs font-medium" style={{ color: "#b91c1c" }}>{msg.error}</p>;
   return msg.message ? <p role="status" className="text-xs" style={{ color: "#374151" }}>{msg.message}</p> : null;

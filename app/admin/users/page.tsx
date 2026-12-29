@@ -4,7 +4,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isValidFullName } from "@/lib/names";
-import { cardStyle, ROLE_LABEL } from "@/lib/admin";
+import { cardStyle, formatEAT, ROLE_LABEL } from "@/lib/admin";
+import { activationIdentifier } from "@/lib/activation";
+import { EnrollForm, EnrollmentPanel, DetailsForm } from "@/components/admin/EnrollClient";
 import { UserPanel } from "@/components/admin/AdminClient";
 
 type Search = Record<string, string | undefined>;
@@ -42,6 +44,13 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         })
       : null,
   ]);
+    const code = selected && !selected.Password
+    ? await prisma.verificationToken.findFirst({
+        where: { identifier: activationIdentifier(selected.Email), expires: { gt: new Date() } },
+        select: { expires: true },
+      })
+    : null;
+
   const users = sp.filter === "badname" ? found.filter((u) => !isValidFullName(u.FullName)) : found;
 
   const link = (id: string) => {
@@ -56,7 +65,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
     <div>
       <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Users</h1>
       <p className="text-sm mt-1 mb-5" style={{ color: "#6b7280" }}>Search people, change roles and manage cohorts.</p>
-
+      <EnrollForm cohorts={cohorts.map((c) => ({ id: c.CohortID, name: c.CohortName }))} />
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex-1 min-w-0">
           <form className="flex flex-wrap gap-2 mb-4" action="/admin/users">
@@ -109,7 +118,20 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         </div>
 
         {selected && (
-          <div className="xl:w-80 xl:shrink-0">
+          <div className="xl:w-80 xl:shrink-0 flex flex-col gap-4">
+            <EnrollmentPanel
+              key={`enroll-${selected.UserID}`}
+              person={{
+                id: selected.UserID,
+                memberNumber: selected.MemberNumber,
+                active: !!selected.Password,
+                codeExpires: code ? formatEAT(code.expires) : null,
+              }}
+            />
+            <DetailsForm
+              key={`details-${selected.UserID}`}
+              person={{ id: selected.UserID, fullName: selected.FullName ?? "", email: selected.Email }}
+            />
             <UserPanel
               key={selected.UserID}
               user={{ id: selected.UserID, name: selected.FullName ?? selected.Email, email: selected.Email, role: selected.Role, joined: selected.DateCreated.toLocaleDateString("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium" }) }}
