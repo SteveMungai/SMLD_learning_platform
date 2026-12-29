@@ -9,6 +9,7 @@ datasource db {
 model User {
   UserID            String             @id @default(cuid())
   FullName          String?
+  MemberNumber      String?            @unique
   Email             String             @unique
   Password          String?
   Role              Role               @default(STUDENT)

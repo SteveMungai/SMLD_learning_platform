@@ -1,0 +1,3 @@
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "LegalName" TEXT;
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "MemberNumber" TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS "User_MemberNumber_key" ON "User"("MemberNumber");
